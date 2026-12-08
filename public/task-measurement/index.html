@@ -90,5 +90,13 @@ app.innerHTML=header(taskName(s.taskId),date(s.ended)+(s.label?' · '+s.label:''
 '<div class="panel"><h2>Workload & time</h2>'+(s.definition?'<h3>100% completion definition</h3><p class="description">'+esc(s.definition)+'</p><div class="stats" style="margin-top:12px">'+stat('Self-reported completion',coverage??'—')+'</div>':'<div class="stats">'+stat('Planned',planned===null?'—':String(planned))+stat('Completed',done===null?'—':String(done))+stat('Remaining',remain===null?'—':String(remain))+stat('Completion',coverage??'—')+'</div>')+'<p style="margin-top:12px">Estimated: '+(estimate===null?'—':estimate+' min')+' · Actual: '+fmt(s.duration)+'</p><p>Compare time only when the predicted and completed scope are comparable.</p><h3 style="margin-top:14px">Intended scope</h3><p class="description">'+esc(s.before.workload||'Not recorded')+'</p><h3 style="margin-top:14px">Actual scope</h3><p class="description">'+esc(s.after.workload||'Not recorded')+'</p></div>'+
 '<div class="panel"><h2>Before & after</h2><h3>Anticipation</h3><p class="description">'+esc(s.before.description||'Not recorded')+'</p><h3 style="margin-top:16px">Experience</h3><p class="description">'+esc(s.after.description||'Not recorded')+'</p><h3 style="margin-top:16px">Context</h3>'+contexts.map(([k,n])=>'<p>'+esc(n)+': '+esc(num(s.before.context[k])??'—')+' → '+esc(num(s.after.context[k])??'—')+'</p>').join('')+'</div><div class="panel"><small>One self-reported session is evidence about that session, not proof that future tasks will feel the same. No need to chase a particular score.</small></div>';bind('back',()=>go('home'))}
 function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='task-lens-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function seedDishes(){
+  const definition='Unload the dishwasher and put all clean dishes in their rightful places. Load the dirty dishes from the sink into the dishwasher. Gather all dishes from the counters, bring them to the sink, and wash or load those as well. The task is 100% complete when all these steps are finished.';
+  const existing=db.tasks.find(t=>String(t.name).trim().toLowerCase()==='dishes');
+  if(!existing){db.tasks.push({id:'preset-dishes-v1',name:'Dishes',definition});persist()}
+  else if(!String(existing.definition||'').trim()){existing.definition=definition;persist()}
+}
+seedDishes();
+
 render();
 </script></body></html>
