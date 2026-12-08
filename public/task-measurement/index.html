@@ -57,6 +57,46 @@ body.alignment-task{background:radial-gradient(ellipse at 48% 10%,#e6f2fd,transp
 @media (min-width:480px){.alignment-top{min-height:92px}.alignment-content{padding:13px 13px 0}.alignment-steps li{grid-template-columns:37px minmax(0,1fr) 46px;min-height:51px}.alignment-step-number{width:33px;min-height:29px}.alignment-task-card{min-height:107px}.alignment-task-art{width:78px;height:78px}.alignment-nav button{min-height:72px}.alignment-section-title{margin:18px 5px 9px}#alignment-capture{min-height:102px}}
 @media (max-width:345px){.alignment-task-art{width:53px;height:53px}.alignment-task-card{gap:8px;padding:8px}.alignment-content{padding-inline:8px}.alignment-step-copy{font-size:12px}#alignment-edit{gap:4px;padding-inline:7px}.alignment-section-title p{font-size:10px}.alignment-steps li{gap:4px}}
 </style>
+<style id="alignment-wizard-style">
+body.alignment-wizard{background:radial-gradient(ellipse at center top,#e4f1ff,#f4f7fb 55%)}
+#app.wizard-page{max-width:520px;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px));color:#142238}
+.wiz-top{margin:0 0 17px;display:flex;align-items:center;gap:10px}
+.wiz-top strong{display:block;min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.2;font-size:17px}
+.wiz-top button{min-height:44px;padding:6px 12px;font-size:13px;color:#164d91;background:#e4eefb}
+.wiz-progress-label{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#435974;font-size:13px;font-weight:750}
+.wiz-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:6px 0 17px}
+.wiz-progress span{height:5px;border-radius:8px;background:#d9e4f3}
+.wiz-progress .past,.wiz-progress .here{background:#0960cf}
+.wiz-progress .here{background:#1580ee}
+.wiz-card{border-radius:24px;background:white;border:1px solid #fff;box-shadow:0 8px 19px #173f781c;padding:clamp(16px,5vw,23px)}
+.wiz-card h1{font-weight:850;font-size:clamp(24px,6.2vw,34px);color:#10213a;letter-spacing:-.04em;margin:0 0 8px}
+.wiz-hint{font-size:15px;line-height:1.4;color:#485f78;margin:0 0 16px}
+.wiz-card p,.wiz-card small{color:#485f78}
+.wiz-card label.field{color:#233d5a}
+.wiz-card input,.wiz-card select,.wiz-card textarea{font-size:16px}
+.wiz-number-row{display:grid;grid-template-columns:1fr;gap:6px;margin-top:12px}
+.wiz-pills{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.wiz-ratings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.wiz-pills button,.wiz-ratings button{min-width:0;min-height:44px;padding:4px 2px;border-radius:12px;background:#ebf2fd;color:#174674;font-size:14px;line-height:1;box-shadow:inset 0 0 0 1px #dce8f8}
+.wiz-ratings button{font-size:16px}
+.wiz-pills button[aria-pressed=true],.wiz-ratings button[aria-pressed=true]{color:white;background:#0759c3;box-shadow:inset 0 0 0 1px #06478b}
+.wiz-scale{display:flex;justify-content:space-between;gap:10px;padding:5px 0 0;font-size:12px;color:#4d627a}
+.wiz-actions{display:flex;gap:8px;margin:15px 0 2px}
+.wiz-actions button{min-height:52px;border-radius:15px}
+.wiz-actions .wiz-primary{flex:1;background:var(--alignment-gloss);color:#fff;font-size:16px;box-shadow:0 4px 9px #0c53ac38}
+.wiz-actions .wiz-back{background:#e5eefb;color:#134779;padding-inline:16px}
+.wiz-extra,.wiz-tools{margin-top:15px;padding-top:10px;border-top:1px solid #e5edf7}
+.wiz-extra summary,.wiz-tools summary{min-height:44px;width:fit-content;cursor:pointer;font-size:14px;font-weight:720;color:#244d77;padding:9px 2px}
+.wiz-extra[open] summary,.wiz-tools[open] summary{margin-bottom:5px}
+.wiz-recorded{margin-top:-5px;margin-bottom:12px;color:#396690;font-size:13px;font-weight:700}
+.wiz-timer{margin:20px 0;min-height:91px;display:grid;place-items:center;border-radius:18px;background:#eff6ff;color:#073e8d;font-size:clamp(38px,12vw,62px);font-variant-numeric:tabular-nums;font-weight:820;letter-spacing:-.04em}
+.wiz-error{color:#a02531!important;font-size:14px;margin-top:8px}
+.wiz-error:empty{display:none}
+.wiz-task-steps{padding-left:20px;color:#334d68}
+.wiz-task-steps li{margin:.25em 0}
+#wiz-title:focus{outline:none}
+@media(max-width:345px){#app.wizard-page{padding-inline:10px}.wiz-card{padding:14px}.wiz-pills button{font-size:12px}.wiz-ratings{gap:4px}}
+</style>
 </head><body><main id="app"></main><div class="dock" id="dock"></div>
 <script>
 'use strict';
@@ -88,7 +128,6 @@ function timeGap(s){const e=estimateMs(s);return e===null?null:e-s.duration}
 function timeText(ms){if(ms===null)return '—';const seconds=Math.round(Math.abs(ms)/1000),h=Math.floor(seconds/3600),m=Math.floor(seconds/60)%60,s=seconds%60;return (h?h+'h ':'')+(m?m+'m ':'')+(s||(!h&&!m)?s+'s':'')}
 function signedTime(ms){return ms===null?'—':(Math.round(ms/1000)>0?'+':Math.round(ms/1000)<0?'−':'')+timeText(ms)}
 function timeComparison(s){const e=estimateMs(s),a=s.duration;if(e===null)return '<div class="panel"><h2>Time prediction</h2><p>No time estimate recorded. Actual elapsed time: '+fmt(a)+'.</p></div>';const d=e-a,max=Math.max(e,a,1),pct=100*d/e;return '<div class="panel"><h2>Time prediction</h2><div class="stats">'+stat('Estimated',timeText(e))+stat('Actual',timeText(a))+stat('Time deviation',signedTime(d))+stat('Estimate difference',sign(pct)+'%')+'</div><div class="barrow"><div class="barhead"><span>Estimated</span><span>'+timeText(e)+'</span></div><div class="bar"><i class="pred" style="width:'+100*e/max+'%"></i></div><div class="barhead"><span>Actual</span><span>'+timeText(a)+'</span></div><div class="bar"><i class="act" style="width:'+100*a/max+'%"></i></div></div><p>'+ (Math.round(d/1000)===0?'Elapsed time matched your estimate to the nearest second.':d>0?'Elapsed time was '+timeText(d)+' shorter than estimated.':'Elapsed time was '+timeText(d)+' longer than estimated.')+'</p><small>Percentage uses the original estimate as its denominator. Compare accuracy only when planned and completed scope are comparable; breaks count toward elapsed time.</small></div>'}
-function estimateField(obj){return '<div style="background:#eef1fb;border-radius:20px;padding:15px;margin:16px 0"><h3>How long do you think this will take?</h3><p>Estimate the time for your intended scope, not a deadline.</p>'+field('expectedMinutes','Estimated time (minutes, optional)',obj.expectedMinutes,'e.g. 20 or 90','number')+'<div class="actions" style="margin-top:4px">'+[5,15,30,60,120].map(n=>'<button type="button" data-estimate="'+n+'" class="secondary">'+(n>=60?n/60+'h':n+'m')+'</button>').join('')+'</div><small>Choose a preset or enter your own minutes.</small></div>'}
 const sign=x=>x===null?'—':(x>0?'+':'')+x.toFixed(1);
 function paired(s){return factors.map(([k,n])=>({k,n,p:num(s.before?.ratings?.[k]),a:num(s.after?.ratings?.[k])})).filter(x=>x.p!==null&&x.a!==null)}
 function metrics(s){const f=paired(s),p=avg(f.map(x=>x.p)),a=avg(f.map(x=>x.a));return {f,p,a,d:p===null?null:p-a,mae:avg(f.map(x=>Math.abs(x.p-x.a)))}}
@@ -99,7 +138,7 @@ function header(title,sub,plus=false){return '<header><div><div class="eyebrow">
 function stat(label,value){return '<div class="stat"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>'}
 function btn(id,label,cls='primary'){return '<button type="button" id="'+id+'" class="'+cls+'">'+esc(label)+'</button>'}
 function bind(id,fn){const e=document.getElementById(id);if(e)e.onclick=fn}
-function render(){clearInterval(tick);dock.classList.add('hidden');app.classList.toggle('alignment-page',view==='task');document.body.classList.toggle('alignment-task',view==='task');if(view==='task')alignmentTask();else if(view==='results')alignmentResults();else if(view==='home')home();else if(view==='add')addTask();else if(view==='choose')choose();else if(view==='before'||view==='after')question(view);else if(view==='timer')timer();else if(view==='result')result(currentId);}
+function render(){clearInterval(tick);dock.classList.add('hidden');app.classList.toggle('alignment-page',view==='task');document.body.classList.toggle('alignment-task',view==='task');const inWizard=['before','timer','after'].includes(view);app.classList.toggle('wizard-page',inWizard);document.body.classList.toggle('alignment-wizard',inWizard);if(view==='task')alignmentTask();else if(view==='results')alignmentResults();else if(view==='home')home();else if(view==='add')addTask();else if(view==='choose')choose();else if(view==='before'||view==='after')question(view);else if(view==='timer')timer();else if(view==='result')result(currentId);}
 let activeSpeech=null,editId=null;
 function go(v){if(activeSpeech){try{activeSpeech.abort()}catch(e){}activeSpeech=null}view=v;render();window.scrollTo(0,0)}
 function resume(){if(db.draft)go(db.draft.phase);else go('choose')}
@@ -171,26 +210,137 @@ function open(){if(activeSpeech)return;steps=splitTaskSteps(area.value);if(!step
 function wireVoice(){const area=document.getElementById('definition'),button=document.getElementById('mic'),label=document.getElementById('mic-label'),status=document.getElementById('voice-status'),save=document.getElementById('save-task'),Speech=window.SpeechRecognition||window.webkitSpeechRecognition;let recording=false;function idle(){recording=false;button.setAttribute('aria-pressed','false');label.textContent='Speak task description';save.disabled=false;area.readOnly=false;activeSpeech=null}button.onclick=()=>{if(recording){try{activeSpeech.stop();label.textContent='Finishing…'}catch(e){idle()}return}if(!Speech){area.focus();status.textContent='Use the microphone on your iPhone keyboard to dictate here. This browser does not expose direct speech recognition.';return}let rec;try{rec=new Speech();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;const base=area.value.trim();let finalText='',hadError=false;rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=' '+t;else interim+=' '+t}area.value=(base+' '+finalText+' '+interim).trim().slice(0,4000)};rec.onerror=e=>{hadError=true;status.textContent='Voice input did not finish ('+e.error+'). Your text is kept; use keyboard dictation or try again.'};rec.onend=()=>{if(activeSpeech!==rec)return;area.value=(base+' '+finalText).trim().slice(0,4000)||area.value;if(!hadError)status.textContent='Recording ended. Review and edit your description before saving.';idle()};activeSpeech=rec;recording=true;area.readOnly=true;save.disabled=true;button.setAttribute('aria-pressed','true');label.textContent='Stop listening';status.textContent='Listening… describe the full task in your own words.';rec.start()}catch(e){idle();area.focus();status.textContent='Direct voice input is unavailable. Use the keyboard microphone to dictate instead.'}}}
 
 function choose(){app.innerHTML=header('Capture','Choose what you are about to do.')+btn('back','← Dashboard','secondary')+'<div class="panel" style="margin-top:12px"><div class="actions">'+db.tasks.map(t=>'<button data-choose="'+esc(t.id)+'">'+esc(t.name)+'</button>').join('')+'</div>'+btn('newTask','＋ Add a task','secondary')+'</div>';bind('back',()=>go('home'));bind('newTask',()=>{editId=null;editReturn='task';go('add')});app.querySelectorAll('[data-choose]').forEach(e=>e.onclick=()=>openAlignmentTask(e.dataset.choose))}
-function begin(id){if(db.draft)return resume();db.draft={id:uid(),taskId:id,definition:db.tasks.find(t=>t.id===id)?.definition||'',phase:'before',created:Date.now(),label:'',before:{ratings:{},context:{}},after:{ratings:{},context:{}}};persist();go('before')}
+function begin(id){if(db.draft)return resume();db.draft={id:uid(),taskId:id,definition:db.tasks.find(t=>t.id===id)?.definition||'',phase:'before',wizardStep:'estimate',created:Date.now(),label:'',before:{ratings:{},context:{}},after:{ratings:{},context:{}}};persist();go('before')}
 function rating(k,n,h,val,group,na=true){return '<div class="rating"><label for="'+group+k+'">'+esc(n)+'<small>'+esc(h)+'</small></label><select id="'+group+k+'" data-group="'+group+'" data-key="'+k+'"><option value="">Select</option>'+(na?'<option value="na" '+(val==='na'?'selected':'')+'>N/A</option>':'')+Array.from({length:11},(_,i)=>'<option value="'+i+'" '+(val!==''&&val!==undefined&&val!==null&&String(val)===String(i)?'selected':'')+'>'+i+'</option>').join('')+'</select></div>'}
 function field(k,label,val,ph,type='text'){return '<label class="field">'+esc(label)+'<input data-field="'+k+'" type="'+type+'" '+(type==='number'?'min="0" step="any"':'maxlength="150"')+' value="'+esc(val)+'" placeholder="'+esc(ph)+'"></label>'}
 function notes(k,label,val,ph){return '<label class="field">'+esc(label)+'<textarea data-field="'+k+'" maxlength="4000" placeholder="'+esc(ph)+'">'+esc(val)+'</textarea></label>'}
-function question(phase){const d=db.draft;if(!d)return go('home');const before=phase==='before',obj=d[phase],unit=db.tasks.find(t=>t.id===d.taskId)?.unit||'units',definition=d.definition||'',legacy=!definition;const fs=before?factors:factors.filter(([k])=>num(d.before.ratings[k])!==null);app.innerHTML=header(taskName(d.taskId),before?'Before the task':'After the task')+btn('back','← Dashboard','secondary')+'<div class="panel" style="margin-top:12px"><div class="progress">'+(before?'1 / 3 · Anticipation':'3 / 3 · Experience')+'</div>'+
-(before?field('label','Session label / milestone',d.label,'e.g. Build login screen')+estimateField(obj):('<p>Elapsed time: <strong>'+fmt(d.duration)+'</strong>. Rate the part you actually did, not how you feel about being finished.</p>'))+
-(definition?'<div style="background:#eef1fb;border-radius:18px;padding:14px;margin:15px 0"><small>100% COMPLETE MEANS</small><p class="description">'+esc(definition)+'</p></div>':'')+'<h2 style="margin-top:14px">'+(before?'How difficult do you expect it to feel?':'How difficult did it actually feel?')+'</h2><p>0 = none · 10 = extreme. N/A = not relevant or not encountered.</p>'+
-fs.map(([k,n,h])=>rating(k,n,h,obj.ratings[k],'ratings')).join('')+
-'<h2 style="margin-top:18px">Current context</h2><p>Optional context, separate from the burden score.</p>'+contexts.map(([k,n,h])=>rating(k,n,h,obj.context[k],'context')).join('')+
-notes('description',before?'Describe your expectation':'Describe what actually happened',obj.description,before?'What parts are you thinking about? What feels uncomfortable?':'What felt easier or harder? What did you encounter?')+
-(before?(legacy?field('planned','Planned workload ('+unit+', optional)',obj.planned,'Amount','number'):'')+notes('workload','Today’s intended scope (optional)',obj.workload,'Anything different about this session?'): (legacy?field('completed','Completed workload ('+unit+', optional)',obj.completed,'Amount','number')+field('remaining','Remaining workload ('+unit+', optional)',obj.remaining,'Amount','number'):'<h2 style="margin-top:18px">How much of the defined task did you complete?</h2><p>Estimate the percentage yourself. 100% means the whole description is complete.</p><label class="field">Completion (%)<input data-field="completionPercent" type="number" min="0" max="100" step="1" placeholder="0–100 (optional)" value="'+esc(obj.completionPercent)+'"></label>')+notes('workload','What was completed or left? (optional)',obj.workload,'Scope changes, unfinished items, interruptions'))+
-'<p id="error" class="error" role="alert"></p><div class="actions">'+btn('cancel','Discard capture','secondary')+btn('next',before?'Start timer':'Save & see results')+'</div></div>';
-bind('back',()=>go('home'));bind('cancel',()=>{if(confirm('Discard this unfinished capture?')){db.draft=null;persist();go('home')}});
-app.querySelectorAll('[data-group]').forEach(e=>e.onchange=()=>{obj[e.dataset.group][e.dataset.key]=e.value;persist()});
-app.querySelectorAll('[data-field]').forEach(e=>e.oninput=()=>{if(e.dataset.field==='label')d.label=e.value;else obj[e.dataset.field]=e.value;persist()});
-app.querySelectorAll('[data-estimate]').forEach(e=>e.onclick=()=>{const input=app.querySelector('[data-field="expectedMinutes"]');input.value=e.dataset.estimate;obj.expectedMinutes=e.dataset.estimate;persist()});
-bind('next',()=>{const error=document.getElementById('error');if(before){const input=app.querySelector('[data-field="expectedMinutes"]');if(input.validity.badInput||(input.value!==''&&(!Number.isFinite(Number(input.value)*60000)||Number(input.value)<=0))){error.textContent='Enter a positive time estimate in minutes or leave it blank.';input.focus();return}}if(fs.some(([k])=>obj.ratings[k]===undefined||obj.ratings[k]==='')){error.textContent='Choose a rating or N/A for each factor.';return}if(!fs.some(([k])=>num(obj.ratings[k])!==null)){error.textContent='Choose at least one numeric rating to compare.';return}if(!before&&!legacy){const c=app.querySelector('[data-field="completionPercent"]');if(c.validity.badInput||(c.value!==''&&!c.validity.valid)){error.textContent='Enter a completion estimate between 0 and 100, or leave it blank.';c.focus();return}}if(!before&&!paired(d).length){error.textContent='At least one matching before/after rating is needed.';return}if(before){d.started=Date.now();d.phase='timer';persist();go('timer')}else{d.phase='done';db.sessions.push(d);currentId=d.id;db.draft=null;persist();go('result')}})}
-function timer(){const d=db.draft;if(!d)return go('home');app.innerHTML=header(taskName(d.taskId),d.label||'Task in progress')+'<div class="panel timerPanel"><div class="progress">2 / 3 · Execution</div><h2>Take your time.</h2><p>Do the task normally. There is no target time and no required completion amount.</p><div class="clock" id="clock" aria-label="Elapsed time"></div>'+btn('complete','Complete / stop timer')+'<p style="margin-top:16px;font-size:13px">You can lock your phone or leave this page. Elapsed wall-clock time continues until you stop it.</p></div>'+btn('back','← Dashboard','secondary');const update=()=>{const el=document.getElementById('clock');if(el)el.textContent=fmt(Date.now()-d.started)};update();tick=setInterval(update,250);bind('back',()=>go('home'));bind('complete',()=>{d.ended=Date.now();d.duration=Math.max(0,d.ended-d.started);d.phase='after';persist();go('after')})}
+const wizardNames=['Estimate','Before','Timer','After','Finish'];
+const wizardBefore={
+  sensory:'How uncomfortable do you expect the sensations to be?',
+  physical:'How physically hard do you expect this to be?',
+  mental:'How much mental effort do you expect?',
+  emotion:'How emotionally uncomfortable do you expect this to be?',
+  boredom:'How boring do you expect this to be?',
+  initiation:'How hard do you expect it to be to get started?',
+  uncertainty:'How uncertain do you expect this to feel?',
+  opportunity:'How much do you expect to want to do something else?',
+  time:'How burdensome do you expect the time to feel?'
+};
+const wizardAfter={
+  sensory:'How uncomfortable were the sensations?',
+  physical:'How physically hard was it?',
+  mental:'How much mental effort did it take?',
+  emotion:'How emotionally uncomfortable was it?',
+  boredom:'How boring was it?',
+  initiation:'How hard was it to get started?',
+  uncertainty:'How uncertain did it feel?',
+  opportunity:'How much did you want to do something else?',
+  time:'How burdensome did the time feel?'
+};
+function wizError(message,el){document.getElementById('wiz-error').textContent=message;el?.focus()}
+function wizClear(){document.getElementById('wiz-error').textContent=''}
+function wizClose(d){selectedTaskId=d.taskId;go('task')}
+function wizShell(d,number,title,hint,inner,{next='Next',back=false,extra=''}={}){
+  app.innerHTML='<header class="wiz-top"><strong>'+esc(taskName(d.taskId))+'</strong><button type="button" id="wiz-close">Save &amp; close</button></header>'+warning()+
+    '<div class="wiz-progress-label"><span>Step '+number+' of 5</span><span>'+wizardNames[number-1]+'</span></div><div class="wiz-progress" aria-hidden="true">'+wizardNames.map((_,i)=>'<span class="'+(i+1<number?'past':i+1===number?'here':'')+'"></span>').join('')+'</div>'+
+    '<section class="wiz-card" aria-labelledby="wiz-title"><h1 id="wiz-title" tabindex="-1">'+esc(title)+'</h1><p class="wiz-hint">'+esc(hint)+'</p>'+inner+
+    '<p id="wiz-error" class="wiz-error" role="alert"></p><div class="wiz-actions">'+(back?btn('wiz-back','Back','wiz-back'):'')+btn('wiz-next',next,'wiz-primary')+'</div>'+extra+'</section>'+
+    '<details class="wiz-tools"><summary>Capture options</summary>'+btn('wiz-discard','Discard this capture','secondary')+'</details>';
+  bind('wiz-close',()=>wizClose(d));
+  bind('wiz-discard',()=>{if(confirm('Discard this unfinished capture?')){db.draft=null;persist();wizClose(d)}});
+  document.getElementById('wiz-title').focus({preventScroll:true});
+}
+function wizSection(title,content,expanded=false){return '<details class="wiz-extra"'+(expanded?' open':'')+'><summary>'+esc(title)+'</summary>'+content+'</details>'}
+function wizPills(values,unit,selected,attribute){return '<div class="wiz-pills" role="group" aria-label="'+(unit==='%'?'Completion presets':'Time estimate presets')+'">'+values.map(n=>'<button type="button" data-'+attribute+'="'+n+'" aria-pressed="'+(num(selected)===n)+'">'+n+(unit==='%'?'%':'m')+'</button>').join('')+'</div>'}
+function wizWirePills(input,attribute,action){
+  const group=[...app.querySelectorAll('[data-'+attribute+']')];
+  function update(){for(const b of group)b.setAttribute('aria-pressed',String(num(input.value)===Number(b.getAttribute('data-'+attribute))));action(input.value);wizClear()}
+  group.forEach(b=>b.onclick=()=>{input.value=b.getAttribute('data-'+attribute);update()});
+  input.oninput=update;
+  return input;
+}
+function wizBindFields(obj,d){
+  app.querySelectorAll('[data-field]').forEach(e=>{e.oninput=()=>{if(e.dataset.field==='label')d.label=e.value;else obj[e.dataset.field]=e.value;persist()}});
+  app.querySelectorAll('[data-group]').forEach(e=>{e.onchange=()=>{obj[e.dataset.group][e.dataset.key]=e.value;persist();wizClear()}});
+}
+function wizStage(d,phase,step){
+  d.phase=phase;d.wizardStep=step;persist();go(phase);
+}
+function wizEstimate(d){
+  const obj=d.before,t=db.tasks.find(x=>x.id===d.taskId),unit=t?.unit||'units',legacy=!d.definition;
+  const extra=wizSection('Optional session details',field('label','Session label',d.label,'e.g. Dinner cleanup')+
+    notes('workload','Today’s intended scope',obj.workload,'Anything different this time?')+(legacy?field('planned','Planned workload ('+unit+')',obj.planned,'Amount','number'):''));
+  wizShell(d,1,'How long do you think it’ll take?','Pick a time, type a different one, or leave it blank.',wizPills([5,10,15,30,60],'m',obj.expectedMinutes,'wiz-minutes')+
+    '<div class="wiz-number-row">'+field('expectedMinutes','Estimated minutes (optional)',obj.expectedMinutes,'e.g. 20','number')+'</div>',{extra});
+  wizBindFields(obj,d);
+  const input=wizWirePills(app.querySelector('[data-field="expectedMinutes"]'),'wiz-minutes',value=>{obj.expectedMinutes=value;persist()});
+  bind('wiz-next',()=>{if(input.validity.badInput||(input.value!==''&&(!Number.isFinite(Number(input.value)*60000)||Number(input.value)<=0))){wizError('Enter a positive number of minutes or leave it blank.',input);return}wizStage(d,'before','expectation')});
+}
+function wizFocus(d,before){
+  const rated=k=>num(d.before.ratings[k])!==null;
+  if(factors.some(([k])=>k===d.wizardFactor)&&(before||rated(d.wizardFactor)))return d.wizardFactor;
+  if(rated('mental'))return 'mental';
+  return factors.find(([k])=>rated(k))?.[0]||'mental';
+}
+function wizRating(d,before){
+  const obj=before?d.before:d.after,key=wizFocus(d,before);
+  const factor=factors.find(([k])=>k===key),fields=before?factors:factors.filter(([k])=>num(d.before.ratings[k])!==null);
+  const buttons='<div class="wiz-ratings" role="group" aria-label="'+esc(factor[1])+' rating">'+Array.from({length:11},(_,n)=>'<button type="button" data-wiz-rating="'+n+'" aria-label="'+n+' out of 10" aria-pressed="'+(num(obj.ratings[key])===n)+'">'+n+'</button>').join('')+'</div><div class="wiz-scale"><span>0 · Not at all</span><span>10 · Extremely</span></div>';
+  const others=fields.filter(([k])=>k!==key);
+  const more=wizSection('Optional: more measurements',others.map(([k,n,h])=>rating(k,n,h,obj.ratings[k],'ratings')).join('')+
+    contexts.map(([k,n,h])=>rating(k,n,h,obj.context[k],'context')).join('')+
+    notes('description',before?'What are you expecting?':'What stood out?',obj.description,before?'Add a note':'Add a note'));
+  wizShell(d,before?2:4,before?wizardBefore[key]:wizardAfter[key],before?'Pick one number. You’ll rate it again after the task.':'Rate what you actually experienced.',(!before?'<p class="wiz-recorded">Before: '+esc(d.before.ratings[key]??'—')+' / 10</p>':'')+buttons,{
+    next:before?'Start timer':'Next',back:before,extra:more});
+  wizBindFields(obj,d);
+  const all=[...app.querySelectorAll('[data-wiz-rating]')];
+  all.forEach(b=>b.onclick=()=>{obj.ratings[key]=b.dataset.wizRating;all.forEach(x=>x.setAttribute('aria-pressed',String(b===x)));persist();wizClear()});
+  if(before)bind('wiz-back',()=>wizStage(d,'before','estimate'));
+  bind('wiz-next',()=>{
+    if(before){
+      const rated=fields.find(([k])=>num(obj.ratings[k])!==null)?.[0];
+      if(!rated){wizError('Pick a number to start.',all[0]);return}
+      d.wizardFactor=num(obj.ratings[key])!==null?key:rated;
+      d.started=Date.now();wizStage(d,'timer','timer');
+    }else{
+      if(!paired(d).length){wizError('Pick a number so you can compare before and after.',all[0]);return}
+      wizStage(d,'after','finish');
+    }
+  });
+}
+function wizFinish(d){
+  const obj=d.after,t=db.tasks.find(x=>x.id===d.taskId),unit=t?.unit||'units',legacy=!d.definition;
+  const steps=splitTaskSteps(d.definition);
+  const completion=legacy?field('completed','Completed workload ('+unit+')',obj.completed,'Amount','number')+field('remaining','Remaining workload ('+unit+')',obj.remaining,'Amount','number'):wizPills([0,25,50,75,100],'%',obj.completionPercent,'wiz-completion')+
+    '<label class="field">Percent complete (optional)<input data-field="completionPercent" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="0–100" value="'+esc(obj.completionPercent)+'"></label>';
+  const extra=(steps.length?wizSection('See what counts as done','<ol class="wiz-task-steps">'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'):'')+
+    wizSection('Optional: add a note',notes('workload','What got done or is left?',obj.workload,'Add a note'));
+  wizShell(d,5,'How much did you finish?',legacy?'You can enter what you finished, or leave it blank.':'100% means you finished all your task steps. A partial result is fine.',completion,{next:'See results',back:true,extra});
+  wizBindFields(obj,d);
+  const input=legacy?null:wizWirePills(app.querySelector('[data-field="completionPercent"]'),'wiz-completion',value=>{obj.completionPercent=value;persist()});
+  bind('wiz-back',()=>wizStage(d,'after','reality'));
+  bind('wiz-next',()=>{
+    if(db.draft!==d)return;
+    if(input&&(input.validity.badInput||(input.value!==''&&!input.validity.valid))){wizError('Enter a whole number from 0 to 100, or leave it blank.',input);return}
+    if(!paired(d).length){wizStage(d,'after','reality');return}
+    d.phase='done';delete d.wizardStep;delete d.wizardFactor;
+    db.sessions.push(d);selectedTaskId=d.taskId;currentId=d.id;resultReturn='task';db.draft=null;persist();go('result');
+  });
+}
+function question(phase){
+  const d=db.draft;if(!d)return go('task');
+  if(phase==='before')return d.wizardStep==='expectation'?wizRating(d,true):wizEstimate(d);
+  return d.wizardStep==='finish'?wizFinish(d):wizRating(d,false);
+}
+function timer(){
+  const d=db.draft;if(!d)return go('task');
+  wizShell(d,3,'Do the task normally.','The timer keeps running if you lock your phone. Come back when you stop.', '<div class="wiz-timer" id="wiz-clock" role="timer" aria-label="Time elapsed"></div>',{next:'Stop timer'});
+  const clock=document.getElementById('wiz-clock');
+  const update=()=>{clock.textContent=fmt(Date.now()-d.started)};update();tick=setInterval(update,250);
+  bind('wiz-next',()=>{d.ended=Date.now();d.duration=Math.max(0,d.ended-d.started);wizStage(d,'after','reality')});
+}
 function result(id){const s=db.sessions.find(x=>x.id===id);if(!s)return go(resultReturn);const m=metrics(s),planned=num(s.before.planned),done=num(s.after.completed),remain=num(s.after.remaining),estimate=num(s.before.expectedMinutes),reported=num(s.after.completionPercent),coverage=reported!==null&&reported>=0&&reported<=100?reported+'%':planned!==null&&planned>0&&done!==null?Math.round(done/planned*100)+'%':null;
-app.innerHTML=header(taskName(s.taskId),date(s.ended)+(s.label?' · '+s.label:''))+btn('back',resultReturn==='results'?'← Results':'← Dashboard','secondary')+warning()+
+app.innerHTML=header(taskName(s.taskId),date(s.ended)+(s.label?' · '+s.label:''))+btn('back',resultReturn==='results'?'← Results':resultReturn==='task'?'← Task steps':'← Dashboard','secondary')+warning()+
 '<div class="panel" style="margin-top:12px"><h2>Session results</h2><div class="stats">'+stat('Anticipated',fixed(m.p))+stat('Experienced',fixed(m.a))+stat('Deviation',sign(m.d))+stat('Time elapsed',fmt(s.duration))+'</div><p style="margin-top:12px">'+(m.d>0?'Anticipated burden was higher than experienced burden for the measured factors.':m.d<0?'Experienced burden was higher than anticipated for the measured factors.':'Average anticipated and experienced burden matched.')+' Average absolute error: '+fixed(m.mae)+' points. '+m.f.length+' of '+factors.length+' matched factors.</p></div>'+
 '<div class="panel"><h2>Factor comparison</h2><div class="legend"><span><i class="swatch pred"></i>Anticipated</span><span><i class="swatch act"></i>Experienced</span></div>'+m.f.map(x=>'<div class="barrow"><div class="barhead"><span>'+esc(x.n)+'</span><span>'+x.p+' / '+x.a+' · '+sign(x.p-x.a)+'</span></div><div class="bar"><i class="pred" style="width:'+x.p*10+'%"></i></div><div class="bar"><i class="act" style="width:'+x.a*10+'%"></i></div></div>').join('')+'<small>Equal weights; excluded or unpaired factors are omitted.</small></div>'+timeComparison(s)+
 '<div class="panel"><h2>Workload & time</h2>'+(s.definition?'<h3>100% completion definition</h3><p class="description">'+esc(s.definition)+'</p><div class="stats" style="margin-top:12px">'+stat('Self-reported completion',coverage??'—')+'</div>':'<div class="stats">'+stat('Planned',planned===null?'—':String(planned))+stat('Completed',done===null?'—':String(done))+stat('Remaining',remain===null?'—':String(remain))+stat('Completion',coverage??'—')+'</div>')+'<p style="margin-top:12px">Estimated: '+(estimate===null?'—':estimate+' min')+' · Actual: '+fmt(s.duration)+'</p><p>Compare time only when the predicted and completed scope are comparable.</p><h3 style="margin-top:14px">Intended scope</h3><p class="description">'+esc(s.before.workload||'Not recorded')+'</p><h3 style="margin-top:14px">Actual scope</h3><p class="description">'+esc(s.after.workload||'Not recorded')+'</p></div>'+
