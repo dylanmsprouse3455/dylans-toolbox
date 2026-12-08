@@ -31,5 +31,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+          name: github-pages-${{ github.run_attempt }}
+      # Allow the uploaded artifact to become visible in the Actions API.
+      - name: Wait for Pages artifact indexing
+        run: sleep 20
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
